@@ -1,0 +1,4 @@
+simulador
+*.o
+*.dSYM/
+.DS_Store
