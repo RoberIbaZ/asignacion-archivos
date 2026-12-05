@@ -47,6 +47,37 @@ int dividir_arriba(long a, long b) {
     return (a + b - 1) / b;
 }
 
+double frag_externa(Disco *d, int *huecos) {
+    int libres = 0, mayor = 0, actual = 0;
+    *huecos = 0;
+    for (int i = 0; i < d->n_bloques; i++) {
+        if (d->dueno[i] == LIBRE) {
+            if (actual == 0)
+                (*huecos)++;
+            actual++;
+            libres++;
+            if (actual > mayor)
+                mayor = actual;
+        } else {
+            actual = 0;
+        }
+    }
+    if (libres == 0)
+        return 0;
+    return 1.0 - (double)mayor / libres;
+}
+
+void disco_imprimir(Disco *d) {
+    for (int i = 0; i < d->n_bloques; i++) {
+        if (d->dueno[i] == LIBRE)
+            putchar('.');
+        else
+            putchar('A' + d->dueno[i] % 26);
+        if (i % 64 == 63 || i == d->n_bloques - 1)
+            putchar('\n');
+    }
+}
+
 void archivo_liberar(Disco *d, Archivo *a) {
     for (int i = 0; i < a->n_datos; i++) {
         d->dueno[a->bloques[i]] = LIBRE;
