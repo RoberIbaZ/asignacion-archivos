@@ -83,11 +83,23 @@ asi que leerlo no se cuenta como acceso: solo cuentan las lecturas de bloques.
 
 ### Enlazada
 
-_Pendiente (parte B)._
+- Toma los primeros `ceil(tam / (B - 4))` bloques libres que encuentra,
+  esten donde esten. Cada bloque guarda 4 bytes de puntero al siguiente, asi
+  que solo `B - 4` bytes son datos.
+- La cadena se guarda en `siguiente[]`; el ultimo bloque apunta a `-1`.
+- Para llegar al bloque logico `k` hay que leer el primero y seguir `k`
+  punteros: **k + 1 accesos**.
+- Termina solo cuando no quedan bloques libres suficientes.
 
 ### Indexada
 
-_Pendiente (parte B)._
+- Usa `ceil(tam / B)` bloques de datos mas los bloques indice necesarios.
+- Un bloque indice guarda `B/4` punteros: `B/4 - 1` apuntan a bloques de
+  datos y el ultimo al siguiente bloque indice (indices enlazados), asi que no
+  hay tamano maximo de archivo. Bloques indice: `ceil(datos / (B/4 - 1))`.
+- Para llegar al bloque logico `k` se leen `k / (B/4 - 1) + 1` bloques indice
+  y despues el bloque de datos: **k / (B/4 - 1) + 2 accesos**.
+- Termina solo cuando no quedan bloques libres suficientes.
 
 ## Fragmentacion y estadisticas
 
@@ -116,4 +128,19 @@ y maxima, y el promedio de accesos por bloque.
 
 ## Pruebas
 
-_Pendiente (parte B)._
+```
+make test
+```
+
+Corre `pruebas/correr_pruebas.sh`, que usa los archivos de entrada de
+`pruebas/` con semilla 42:
+
+| archivo | que prueba |
+|---|---|
+| `contigua_chico.txt` | disco de 1 MB; termina por fragmentacion externa con bloques libres |
+| `enlazada_chico.txt` | disco de 1 MB; termina por falta de espacio |
+| `indexada_chico.txt` | disco de 1 MB con bloques de 4 KB |
+| `indexada_varios_indices.txt` | bloques de 1 KB y archivos de hasta 600 KB: varios bloques indice por archivo |
+
+Tambien prueba entradas invalidas y revisa fugas de memoria con valgrind en
+Linux o `leaks` en macOS.
