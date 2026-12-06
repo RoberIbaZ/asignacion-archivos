@@ -5,7 +5,10 @@ FUENTES = main.c disco.c contigua.c enlazada.c indexada.c
 simulador: $(FUENTES) disco.h
 	$(CC) $(CFLAGS) $(FUENTES) -o simulador
 
+test: simulador
+	sh pruebas/correr_pruebas.sh
+
 clean:
 	rm -rf simulador simulador.dSYM
 
-.PHONY: clean
+.PHONY: test clean
